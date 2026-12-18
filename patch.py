@@ -89,7 +89,7 @@ from pathlib import Path
 # byte patterns (the constant-pool index shifts between releases); exactly one must match.
 PATCHES = [
     # aconst_null (0x01), putstatic currentServer -> 4x nop.
-    # #192 (0x00C0) in 4.1.0, #193 (0x00C1) in 4.1.1.
+    # #192 (0x00C0) in 4.1.0, #193 (0x00C1) in 4.1.1 and 4.2.0.
     ("net/mehvahdjukaar/moonlight/platform/MoonlightFabric.class",
      [(bytes([0x01, 0xB3, 0x00, 0xC0]), bytes(4)),
       (bytes([0x01, 0xB3, 0x00, 0xC1]), bytes(4))], True),

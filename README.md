@@ -1,7 +1,7 @@
 # Moonlight Shutdown Save Fix
 
 Bytecode patch for [Moonlight](https://modrinth.com/mod/moonlight)
-(`fabric 26.1/mods/moonlight-26.1.2-4.1.0-fabric.jar` as of 2026-09-26; was 4.0.8), fixing a real `/stop`
+(`fabric 26.1/mods/moonlight-26.1.2-4.2.0-fabric.jar` as of 2026-10-29; was 4.1.1 / 4.1.0 / 4.0.8), fixing a real `/stop`
 crash that hits any world with Create's Train module loaded, station placed
 or not.
 
@@ -83,7 +83,7 @@ issue properly at some point.
 
 ## Where the patched jar lives
 
-`fabric 26.1/mods/moonlight-26.1.2-4.0.8-fabric.jar` - replaces the
+`fabric 26.1/mods/moonlight-26.1.2-4.2.0-fabric.jar` - replaces the
 unmodified jar of the same name/version. Server-loaded mod (not
 client-only), so per AGENTS.md's convention this needs deploying to both
 the server's own `mods/` and the local test instance's merged `mods/`
@@ -120,3 +120,12 @@ and every other Moonlight dependent (Dummmmmmy, Fast Paintings).
 
 Retest both patches whenever Moonlight or AAA Particles updates; drop the second one
 if AAA Particles stops relaxing id validation.
+
+## Third patch re-derivation: Moonlight 4.2.0 (2026-10-29)
+
+Haunted Harvest 4.1.0 hard-requires Moonlight >= 26.1.2-4.1.3, so Moonlight 4.2.0
+was adopted. Both patterns still match 4.2.0 unchanged (`aconst_null; putstatic
+currentServer` at constant-pool #193, and `aload_1; aload_2; invokestatic #7;
+return` in `ResourceLocationMixin`), verified with `javap -p -c -constants` before
+patching. Patched jar installed as `moonlight-26.1.2-4.2.0-fabric.jar`; the patched
+4.1.1 jar is kept in `.backups/replaced-mods/2026-10-29/`.
