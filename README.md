@@ -129,3 +129,10 @@ currentServer` at constant-pool #193, and `aload_1; aload_2; invokestatic #7;
 return` in `ResourceLocationMixin`), verified with `javap -p -c -constants` before
 patching. Patched jar installed as `moonlight-26.1.2-4.2.0-fabric.jar`; the patched
 4.1.1 jar is kept in `.backups/replaced-mods/2026-10-29/`.
+
+## Moonlight 4.4.5 (2026-12-17): shutdown fix upstream
+
+4.4.5 moved `currentServer = null` into its `SERVER_STOPPED` handler (bootstrap method #3 ->
+`lambda$onInitialize$3`), after the final save, so the shutdown patch is no longer needed. `patch.py` lists 4.4.5's
+pattern (`aconst_null; putstatic #216`) with no replacement and leaves that class alone; the id-validation patch still
+applies (AAA Particles unchanged). Verified: local `/stop` logged `All dimensions are saved` and the process exited.

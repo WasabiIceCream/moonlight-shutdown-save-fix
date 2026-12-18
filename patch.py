@@ -90,9 +90,12 @@ from pathlib import Path
 PATCHES = [
     # aconst_null (0x01), putstatic currentServer -> 4x nop.
     # #192 (0x00C0) in 4.1.0, #193 (0x00C1) in 4.1.1 and 4.2.0.
+    # A replacement of None marks a build where upstream fixed it: 4.4.5 (#216, 0x00D8) clears
+    # currentServer in its SERVER_STOPPED handler, after the final save, so it's left alone.
     ("net/mehvahdjukaar/moonlight/platform/MoonlightFabric.class",
      [(bytes([0x01, 0xB3, 0x00, 0xC0]), bytes(4)),
-      (bytes([0x01, 0xB3, 0x00, 0xC1]), bytes(4))], True),
+      (bytes([0x01, 0xB3, 0x00, 0xC1]), bytes(4)),
+      (bytes([0x01, 0xB3, 0x00, 0xD8]), None)], True),
     # aload_1, aload_2, invokestatic #7, return -> 5x nop, return
     ("net/mehvahdjukaar/moonlight/core/mixins/ResourceLocationMixin.class",
      [(bytes([0x2B, 0x2C, 0xB8, 0x00, 0x07, 0xB1]), bytes(5) + b"\xB1")], False),
@@ -121,6 +124,9 @@ def main():
                     f"Expected exactly one known pattern in {cls}, found none or several -- mod "
                     "was likely recompiled/updated, re-derive with `javap -p -c -constants`.")
             pattern, repl = hits[0]
+            if repl is None:
+                print(f"upstream-fixed, left alone: {cls}")
+                continue
             patched[cls] = data.replace(pattern, repl)
             print(f"patched: {cls}")
         with zipfile.ZipFile(dst_jar, "w", zipfile.ZIP_DEFLATED) as zout:
